@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>DeskWeaver · 智能体与多节点协作演示</title>
+<style>
+:root{--ink:#18181b;--muted:#596374;--line:#e4e4e7;--blue:#1d4ed8;--light:#eff6ff;--paper:#fafafa;--green:#046043;--amber:#92400e}
+*{box-sizing:border-box}
+body{margin:0;background:white;color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}p{color:var(--muted);text-wrap:pretty}
+h1,h2,h3{text-wrap:balance;line-height:1.35}
+h1{font-size:28px}h2{font-size:18px}h3{font-size:16px}
+small,time,.small{font-size:13px;color:var(--muted)}
+header,nav a,.flex,.brand,.link,.badge,.hint,.flow,.top,.stamp{display:flex;align-items:center;gap:10px}
+header,.between,.top{justify-content:space-between}
+header{height:68px;padding:0 32px 0 24px;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;font-weight:700}
+.brand svg{width:34px;height:34px}
+.brand small{font-weight:400;font-size:14px;padding-left:14px;border-left:1px solid #d4d4d8;margin-left:4px}
+.stamp{font-size:14px;color:var(--muted)}
+.stamp svg,.link svg,.hint svg{width:17px;height:17px}
+.frame{display:grid;grid-template-columns:218px minmax(0,1fr);min-height:calc(100dvh - 68px)}
+aside{padding:32px 16px 24px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:32px}
+aside small{display:block;padding:0 12px;margin-bottom:12px}
+nav{display:grid;gap:6px}
+nav a{padding:12px 14px;gap:12px;color:#44444c;border-radius:8px}
+nav a:hover{background:#f4f4f5;text-decoration:none}
+nav a svg{width:19px;height:19px}
+.guide{margin-top:auto;padding:20px 10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.75}
+.guide p{margin-top:6px}
+main{width:100%;max-width:1440px;padding:32px 36px 24px;margin:auto;margin-block:0;min-width:0}
+.top{margin-bottom:24px;flex-wrap:wrap}
+.top p{margin-top:6px;font-size:14px}
+.link{font-weight:600;font-size:14px;gap:6px;min-height:36px}
+.primary{background:var(--ink);border-radius:8px;color:white;padding:11px 16px;gap:12px}
+.primary:hover{background:#3f3f46;text-decoration:none}
+.panel{border:1px solid var(--line);border-radius:12px;min-width:0;overflow:hidden;background:white}
+.pad{padding:22px 24px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.stat{padding:18px 20px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.stat:first-child{background:#dbeafe;border-color:#bfdbfe}
+.stat:last-child{background:#ffedd5;border-color:#fed7aa}
+.stat strong{font-weight:600;display:block;font-size:32px;line-height:1.2;margin-top:8px}
+.stat b{font-weight:500;color:#3f3f46;font-size:14px}
+.stat svg{color:#52525b}
+.stat strong small{padding-left:6px;font-size:16px;font-weight:500}
+.row{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:20px;align-items:stretch}
+.row+.row,.row+.panel,.panel+.row,.stats+.panel,.row+footer,.panel+footer{margin-top:20px}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 22px 16px;flex-wrap:wrap}
+table{width:100%;text-align:left;border-spacing:0;border-collapse:collapse;font-size:14px}
+td,th{padding:16px 12px;border-top:1px solid var(--line)}
+td:first-child,th:first-child{padding-left:22px}td:last-child,th:last-child{padding-right:22px}
+th{font-size:13px;background:var(--paper);color:var(--muted);font-weight:500;padding-block:9px}
+td strong{font-weight:600}td small{display:block;margin-top:3px}
+.badge{gap:6px;border-radius:6px;padding:4px 9px;font-weight:600;font-size:13px;white-space:nowrap;width:fit-content;line-height:1.5}
+.badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.blue{background:var(--light);color:var(--blue)}.amber{background:#fef3c7;color:var(--amber)}
+.green{background:#ecfdf5;color:var(--green)}.gray{background:#f4f4f5;color:#52525b}
+.info{display:flex;flex-direction:column;gap:16px}
+.info h2{display:flex;gap:8px;align-items:center}
+.info p{line-height:1.8;font-size:14px}
+.info>.link{align-self:flex-start;margin-top:auto}
+.stages{list-style:none;padding:0;display:grid;gap:20px}
+.stages li{display:grid;grid-template-columns:48px 12px minmax(0,1fr);align-items:start;gap:14px;position:relative}
+.stages li:before{content:"";position:absolute;left:67px;top:18px;bottom:-26px;width:1px;background:#d4d4d8}
+.stages li:last-child:before{display:none}
+.stages i{border-radius:100%;width:11px;height:11px;border:2px solid currentColor;margin-top:6px;background:white;z-index:1}
+.stages li:last-child i{background:currentColor}
+time{font-family:Consolas,monospace;font-size:14px;line-height:24px}
+.stages p{font-size:14px;margin-top:4px}
+.stages strong{font-size:15px}
+.timeline{margin:0 24px 22px;display:grid;grid-template-columns:100px 1fr;row-gap:10px;align-items:center;font-size:14px}
+.axis{display:flex;justify-content:space-between}
+.track{position:relative;display:grid;grid-template-columns:repeat(20,1fr);height:32px;background:#f4f4f5;border-radius:6px;overflow:hidden}
+.block{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;white-space:nowrap}
+.block.human{background:#e4e4e7}.block.wait{background:#fde68a;color:#78350f}
+.block.run{background:#2563eb;color:white}.block.verify{background:#a7f3d0;color:#065f46}
+.hint{font-size:14px;margin:16px 0 0;gap:8px}
+.check{display:flex;align-items:start;gap:12px}
+.check svg{color:var(--green);margin-top:2px}
+.check p{font-size:14px;margin-top:4px}
+details{border-top:1px solid var(--line);padding:16px 0 0;font-size:14px}
+summary{font-weight:600;cursor:pointer}
+details p{margin-top:10px}details:last-child{margin-bottom:0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:12px;font-size:14px}
+dt{color:var(--muted)}dd{font-weight:600;text-align:right}
+.note{border-radius:8px;background:var(--paper);padding:16px;line-height:1.8;font-size:14px}
+.note p{margin-top:4px}
+.stack{display:grid;align-content:start;gap:16px;min-width:0}
+footer{font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{font-size:13px}
+.target{position:absolute;top:0}
+.view{display:none}
+@media(max-width:1199px){
+.frame{grid-template-columns:184px minmax(0,1fr)}
+main{padding:24px}.row{grid-template-columns:minmax(0,1.5fr) minmax(268px,1fr);gap:16px}
+.stat,.pad{padding:16px}.stats{gap:12px}
+td,th{padding-inline:8px}
+td:first-child,th:first-child{padding-left:16px}td:last-child,th:last-child{padding-right:16px}
+}
+@media(max-width:1050px){
+.frame{display:block}
+aside{padding:10px 20px;border:0;border-bottom:1px solid var(--line)}
+aside small,.guide{display:none}
+nav{display:flex;gap:10px;justify-content:space-evenly}
+nav a{justify-content:center;flex:1;padding:10px;gap:8px}
+}
+@media(max-width:870px){
+.row{grid-template-columns:1fr}.stack{gap:16px}
+header{padding:0 20px}.brand small{display:none}
+}
+@media(max-width:660px){
+main{padding:20px 16px}
+header{height:60px;padding:0 16px}.brand{font-size:18px;gap:6px}.brand svg{width:28px;height:28px}
+.stamp{font-size:12px;gap:4px}.stamp svg{display:none}
+nav{gap:2px}aside{padding:6px 8px}nav a{font-size:12px;flex-direction:column;gap:5px;padding:9px 0}
+h1{font-size:24px}h2{font-size:17px}.top{gap:12px;margin-bottom:16px}
+.stats{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.stat{padding:12px 14px}
+.stat strong{font-size:26px}.stat svg{width:17px;height:17px}
+.heading{padding:16px;gap:4px}.heading small{font-size:12px}
+table,tbody{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+tr{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;border-top:1px solid var(--line);padding:14px 16px}
+td,td:first-child,td:last-child{display:block;padding:0;border:0;min-width:0;overflow-wrap:anywhere}
+td:first-child{grid-column:1;grid-row:1}td:last-child{grid-column:2;grid-row:1;justify-self:end}
+td:nth-child(n+2):not(:last-child){grid-column:1/-1;color:var(--muted);font-size:13px}
+td:nth-child(n+2):not(:last-child):before{content:attr(data-label) "　"}
+.timeline{margin:0 16px 16px;grid-template-columns:64px 1fr;font-size:13px}
+.block{font-size:11px}.block.verify{font-size:10px}
+.axis time{font-size:12px}
+.hint{align-items:start}.stages li{gap:10px}.stages li:before{left:63px}
+}
+body:not(:has(.target:target)) #view-agent,#agent:target~.frame #view-agent,#draft:target~.frame #view-draft,#approve:target~.frame #view-approve,#deny:target~.frame #view-deny,#human:target~.frame #view-human,#paused:target~.frame #view-paused,#review:target~.frame #view-review,#rework:target~.frame #view-rework,#recheck:target~.frame #view-recheck,#complete:target~.frame #view-complete,#mcp:target~.frame #view-mcp,#plan:target~.frame #view-plan,#hold:target~.frame #view-hold,#home:target~.frame #view-home,#schedule:target~.frame #view-schedule,#release:target~.frame #view-release,#audit:target~.frame #view-audit{display:block}
+body:not(:has(.target:target)) .nav[href="#agent"],#agent:target~.frame .nav[href="#agent"],#draft:target~.frame .nav[href="#agent"],#approve:target~.frame .nav[href="#agent"],#deny:target~.frame .nav[href="#agent"],#human:target~.frame .nav[href="#agent"],#paused:target~.frame .nav[href="#agent"],#review:target~.frame .nav[href="#agent"],#rework:target~.frame .nav[href="#agent"],#recheck:target~.frame .nav[href="#agent"],#complete:target~.frame .nav[href="#agent"],#mcp:target~.frame .nav[href="#mcp"],#plan:target~.frame .nav[href="#mcp"],#hold:target~.frame .nav[href="#mcp"],#home:target~.frame .nav[href="#home"],#schedule:target~.frame .nav[href="#schedule"],#release:target~.frame .nav[href="#release"],#audit:target~.frame .nav[href="#audit"]{color:var(--blue);background:var(--light);font-weight:600}
+.steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:24px}
+.steps span{border-top:3px solid #e4e4e7;color:var(--muted);font-size:14px;padding:12px 0 0}
+.steps .past{border-color:#93c5fd}
+.steps .now{border-color:var(--blue);font-weight:600;color:var(--blue)}
+.dialogue{display:grid;gap:18px}
+.speaker{display:flex;gap:7px;align-items:center;font-weight:600;font-size:14px;margin-bottom:6px}
+.speaker.ai{color:var(--blue)}
+.speaker svg{width:18px;height:18px}
+.dialogue p{color:#27272a;font-size:15px}
+.decisions{display:flex;gap:18px;align-items:center;margin-top:auto;flex-wrap:wrap;padding-top:8px}
+.decisions .primary{background:var(--blue)}
+.decisions .primary:hover{background:#1e40af}
+.change{border-radius:8px;border:1px solid var(--line);overflow:hidden}
+.change p,.change small{display:block;padding:8px 14px}
+.change p:first-of-type{background:#fef2f2;color:#991b1b}
+.change p:last-of-type{background:#ecfdf5;color:var(--green)}
+@media(max-width:1050px){nav{gap:4px}nav a{padding:9px 4px;font-size:14px;gap:5px}}
+@media(max-width:800px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav a{font-size:13px;flex-direction:row;padding:9px 0}.steps{gap:4px;margin-bottom:16px}.steps span{font-size:12px;word-break:keep-all;text-wrap:balance;text-align:center;padding-top:6px}.decisions{gap:12px}}
+@media(max-width:365px){nav a{font-size:12px}.steps span{font-size:11px}nav a svg{width:15px}.decisions .link{font-size:13px}}
+@media print{aside,footer,.link{display:none}.frame{display:block}.panel{break-inside:avoid}}
+
+</style>
+</head>
+<body>
+<span id="agent" class="target"></span><span id="draft" class="target"></span><span id="approve" class="target"></span><span id="deny" class="target"></span><span id="human" class="target"></span><span id="paused" class="target"></span><span id="review" class="target"></span><span id="rework" class="target"></span><span id="recheck" class="target"></span><span id="complete" class="target"></span><span id="mcp" class="target"></span><span id="plan" class="target"></span><span id="hold" class="target"></span><span id="home" class="target"></span><span id="schedule" class="target"></span><span id="release" class="target"></span><span id="audit" class="target"></span>
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#18181b" stroke="none"/><path stroke="#fff" stroke-width="3" d="M8 10h5q5 0 5 8t5 8h5M8 26h4q4 0 5-5M19 15q1-5 5-5h4"/><path stroke="#93c5fd" stroke-width="3" d="M8 18h4m12 0h4"/></svg>DeskWeaver<small>智能体与多节点协作</small></div>
+<div class="stamp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8m-4-4v4"/></svg>交互演示<span>·</span>模拟数据</div>
+</header>
+<div class="frame">
+<aside>
+<div>
+<small>工作台</small>
+<nav aria-label="演示场景">
+<a class="nav" href="#agent"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v4m-7 0h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V8q0-2 2-2M8 11v2m8-2v2M10 16h4M1 11v4m22-4v4"/></svg>智能体任务</a>
+<a class="nav" href="#mcp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8M3 12h13m1-9h4v18h-4"/></svg>MCP 协作</a>
+<a class="nav" href="#home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>运行概览</a>
+<a class="nav" href="#schedule"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2 M7 3v4m10-4v4M3 10h18 M8 15h3m3 0h2"/></svg>任务调度</a>
+<a class="nav" href="#release"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>脚本与发布</a>
+<a class="nav" href="#audit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5h10M10 12h10M10 19h10 M3 5l1.5 1.5 3-3M3 12l1.5 1.5 3-3M3 19l1.5 1.5 3-3"/></svg>审计记录</a>
+</nav>
+</div>
+<div class="guide"><strong>关于演示</strong><p>试着决定是否批准智能体的请求，再接管、交还和验收。所有操作仅切换预设画面。</p></div>
+</aside>
+<main>
+<section class="view" id="view-agent" aria-label="智能体任务">
+<div class="top"><div><h1>智能体任务</h1><p>资料归档复核　 /　 内置智能体　 /　 桌面 A</p></div><span class="badge amber">等待人工审批</span></div><div class="steps"><span class="past">1　任务授权</span><span class="now">2　工具审批</span><span class="">3　人工接管</span><span class="">4　交还继续</span><span class="">5　结果验收</span></div><div class="row"><section class="panel pad info"><h2>智能体请求修改交接单</h2><div class="dialogue"><article><div class="speaker "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8m-4-4v4"/></svg> 值班员</div><p>请核对 24 份资料的去向。只更新交接单，保留全部原件。</p></article><article><div class="speaker ai"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v4m-7 0h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V8q0-2 2-2M8 11v2m8-2v2M10 16h4M1 11v4m22-4v4"/></svg> 智能体</div><p>我读了输入清单和归档记录。23 份已归档，还有 1 份与已有文件同名。需要你核对内容，我可以先把这项差异写进交接单。</p></article></div><div class="change"><small>交接单 · 修改差异</small><p>−　本批次尚未核对</p><p>＋　23 份已归档，1 份同名待核对。</p></div><div class="decisions"><a class="link primary" href="#approve">批准这次修改 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="link" href="#deny">拒绝修改 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></section>
+<div class="stack"><section class="panel pad info"><h2>会话范围</h2><dl><dt>参与方</dt><dd>内置智能体</dd><dt>当前处理方</dt><dd>值班员</dd><dt>工作区</dt><dd>归档复核</dd><dt>原件操作</dt><dd>禁止覆盖</dd></dl><details><summary>可用工具与限制</summary><p>本例允许在复核工作区查看清单、运行核对程序。修改已有交接单需要单独批准。未授权桌面输入。</p></details></section><section class="panel pad info"><h2>执行记录</h2><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>读取两份清单</strong><p>输入 24 条 · 归档 23 条</p></div></div><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>运行核对程序</strong><p>发现 1 条同名记录</p></div></div><details><summary>查看运行日志</summary><p>已核对 24 条输入，23 条匹配，1 条待复核。核对程序正常结束。交接单尚未更改。</p></details></section></div></div><footer><span>模拟交互 · 不会调用模型或操作设备</span><a class="link" href="#draft">从任务开始回放 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-draft" aria-label="智能体任务">
+<div class="top"><div><h1>智能体任务</h1><p>资料归档复核　 /　 内置智能体　 /　 桌面 A</p></div><span class="badge blue">等待授权</span></div><div class="steps"><span class="now">1　任务授权</span><span class="">2　工具审批</span><span class="">3　人工接管</span><span class="">4　交还继续</span><span class="">5　结果验收</span></div><div class="row"><section class="panel pad info"><h2>设定目标与完成条件</h2><div class="dialogue"><article><div class="speaker "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8m-4-4v4"/></svg> 值班员</div><p>请核对 24 份资料的去向。只更新交接单，保留全部原件。</p></article></div><div class="note"><strong>完成条件</strong><p>核对程序正常结束、生成复核记录，并由值班员确认同名项的处理意见。</p></div><details><summary>这次会授权什么？</summary><p>允许在归档复核工作区读取清单、运行 Python 核对程序。没有授权任意改写已有文件。</p></details><div class="decisions"><a class="link primary" href="#agent">授权并启动演示 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="link" href="#home">先看运行概览 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></section>
+<div class="stack"><section class="panel pad info"><h2>会话范围</h2><dl><dt>参与方</dt><dd>内置智能体</dd><dt>当前处理方</dt><dd>值班员</dd><dt>工作区</dt><dd>归档复核</dd><dt>原件操作</dt><dd>禁止覆盖</dd></dl><details><summary>可用工具与限制</summary><p>本例允许在复核工作区查看清单、运行核对程序。修改已有交接单需要单独批准。未授权桌面输入。</p></details></section><section class="panel pad info"><h2>执行记录</h2><p>等待值班员确认任务范围。智能体尚未读取资料。</p></section></div></div><footer><span>模拟交互 · 不会调用模型或操作设备</span><a class="link" href="#draft">从任务开始回放 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-approve" aria-label="智能体任务">
+<div class="top"><div><h1>智能体任务</h1><p>资料归档复核　 /　 内置智能体　 /　 桌面 A</p></div><span class="badge blue">等待核对</span></div><div class="steps"><span class="past">1　任务授权</span><span class="past">2　工具审批</span><span class="now">3　人工接管</span><span class="">4　交还继续</span><span class="">5　结果验收</span></div><div class="row"><section class="panel pad info"><h2>交接单已更新</h2><div class="dialogue"><article><div class="speaker ai"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v4m-7 0h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V8q0-2 2-2M8 11v2m8-2v2M10 16h4M1 11v4m22-4v4"/></svg> 智能体</div><p>我已按批准的内容更新交接单。文件名称相同还不能说明内容相同，原件保持不变。</p></article></div><div class="change"><small>交接单 · 修改差异</small><p>−　本批次尚未核对</p><p>＋　23 份已归档，1 份同名待核对。</p></div><div class="note"><strong>下一步由人判断</strong><p>接管会话后，智能体暂停操作。值班员可以查看工作区和文件差异，补上业务判断。</p></div><div class="decisions"><a class="link primary" href="#human">人工接管 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="link" href="#agent">重看审批内容 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></section>
+<div class="stack"><section class="panel pad info"><h2>会话范围</h2><dl><dt>参与方</dt><dd>内置智能体</dd><dt>当前处理方</dt><dd>智能体</dd><dt>工作区</dt><dd>归档复核</dd><dt>原件操作</dt><dd>禁止覆盖</dd></dl><details><summary>可用工具与限制</summary><p>本例允许在复核工作区查看清单、运行核对程序。修改已有交接单需要单独批准。未授权桌面输入。</p></details></section><section class="panel pad info"><h2>执行记录</h2><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>读取两份清单</strong><p>输入 24 条 · 归档 23 条</p></div></div><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>运行核对程序</strong><p>发现 1 条同名记录</p></div></div><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>交接单已更新</strong><p>写入范围与批准内容一致</p></div></div></section></div></div><footer><span>模拟交互 · 不会调用模型或操作设备</span><a class="link" href="#draft">从任务开始回放 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-deny" aria-label="智能体任务">
+<div class="top"><div><h1>智能体任务</h1><p>资料归档复核　 /　 内置智能体　 /　 桌面 A</p></div><span class="badge amber">修改已拒绝</span></div><div class="steps"><span class="past">1　任务授权</span><span class="now">2　工具审批</span><span class="">3　人工接管</span><span class="">4　交还继续</span><span class="">5　结果验收</span></div><div class="row"><section class="panel pad info"><h2>保留原交接单</h2><div class="dialogue"><article><div class="speaker "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8m-4-4v4"/></svg> 值班员</div><p>先不修改已有文件。请把差异留在会话里。</p></article><article><div class="speaker ai"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v4m-7 0h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V8q0-2 2-2M8 11v2m8-2v2M10 16h4M1 11v4m22-4v4"/></svg> 智能体</div><p>交接单未改动。请人工核对第 24 份资料与已归档的同名文件。</p></article></div><div class="note"><strong>此分支到此结束</strong><p>拒绝的是这次写入。要继续体验接管与验收，可以回到审批前，选择另一条演示路径。</p></div><div class="decisions"><a class="link primary" href="#agent">回到审批前 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="link" href="#mcp">查看外部智能体 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></section>
+<div class="stack"><section class="panel pad info"><h2>会话范围</h2><dl><dt>参与方</dt><dd>内置智能体</dd><dt>当前处理方</dt><dd>值班员</dd><dt>工作区</dt><dd>归档复核</dd><dt>原件操作</dt><dd>禁止覆盖</dd></dl><details><summary>可用工具与限制</summary><p>本例允许在复核工作区查看清单、运行核对程序。修改已有交接单需要单独批准。未授权桌面输入。</p></details></section><section class="panel pad info"><h2>执行记录</h2><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>读取两份清单</strong><p>输入 24 条 · 归档 23 条</p></div></div><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>运行核对程序</strong><p>发现 1 条同名记录</p></div></div></section></div></div><footer><span>模拟交互 · 不会调用模型或操作设备</span><a class="link" href="#draft">从任务开始回放 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-human" aria-label="智能体任务">
+<div class="top"><div><h1>智能体任务</h1><p>资料归档复核　 /　 内置智能体　 /　 桌面 A</p></div><span class="badge blue">人工接管中</span></div><div class="steps"><span class="past">1　任务授权</span><span class="past">2　工具审批</span><span class="now">3　人工接管</span><span class="">4　交还继续</span><span class="">5　结果验收</span></div><div class="row"><section class="panel pad info"><h2>人工核对同名项</h2><div class="note"><strong>人工比对结果</strong><p>值班员查看原件和已归档的副本，确认内容一致。保留原件，避免重复归档。</p></div><div class="change"><small>交接单 · 修改差异</small><p>−　23 份已归档，1 份同名待核对。</p><p>＋　23 份已归档，1 份经比对内容一致，保留原件。</p></div><div class="dialogue"><article><div class="speaker "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8m-4-4v4"/></svg> 值班员</div><p>我已经核对同名文件。请根据修改后的交接单生成复核摘要。</p></article></div><div class="decisions"><a class="link primary" href="#paused">保存说明并交还智能体 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></section>
+<div class="stack"><section class="panel pad info"><h2>会话范围</h2><dl><dt>参与方</dt><dd>内置智能体</dd><dt>当前处理方</dt><dd>值班员</dd><dt>工作区</dt><dd>归档复核</dd><dt>原件操作</dt><dd>禁止覆盖</dd></dl><details><summary>可用工具与限制</summary><p>本例允许在复核工作区查看清单、运行核对程序。修改已有交接单需要单独批准。未授权桌面输入。</p></details></section><section class="panel pad info"><h2>执行记录</h2><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>智能体已暂停</strong><p>当前由值班员控制工作区。</p></div></div><details><summary>能否直接操作桌面？</summary><p>本例仅演示工作区接管。操作真实桌面需要另行授予相应权限。</p></details></section></div></div><footer><span>模拟交互 · 不会调用模型或操作设备</span><a class="link" href="#draft">从任务开始回放 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-paused" aria-label="智能体任务">
+<div class="top"><div><h1>智能体任务</h1><p>资料归档复核　 /　 内置智能体　 /　 桌面 A</p></div><span class="badge blue">已交还 · 暂停中</span></div><div class="steps"><span class="past">1　任务授权</span><span class="past">2　工具审批</span><span class="past">3　人工接管</span><span class="now">4　交还继续</span><span class="">5　结果验收</span></div><div class="row"><section class="panel pad info"><h2>交还后保留人工说明</h2><div class="dialogue"><article><div class="speaker "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8m-4-4v4"/></svg> 值班员</div><p>我已确认同名项内容一致，保留原件。请生成复核摘要。</p></article></div><div class="note"><strong>交还与继续是两步</strong><p>人工控制已结束。会话仍然暂停，选择继续后，智能体才能根据新的说明处理。</p></div><div class="decisions"><a class="link primary" href="#review">继续执行 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="link" href="#human">回看人工修改 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></section>
+<div class="stack"><section class="panel pad info"><h2>会话范围</h2><dl><dt>参与方</dt><dd>内置智能体</dd><dt>当前处理方</dt><dd>等待继续</dd><dt>工作区</dt><dd>归档复核</dd><dt>原件操作</dt><dd>禁止覆盖</dd></dl><details><summary>可用工具与限制</summary><p>本例允许在复核工作区查看清单、运行核对程序。修改已有交接单需要单独批准。未授权桌面输入。</p></details></section><section class="panel pad info"><h2>执行记录</h2><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>交接说明已保存</strong><p>保留人工核对结论和更新后的工作区信息。</p></div></div></section></div></div><footer><span>模拟交互 · 不会调用模型或操作设备</span><a class="link" href="#draft">从任务开始回放 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-review" aria-label="智能体任务">
+<div class="top"><div><h1>智能体任务</h1><p>资料归档复核　 /　 内置智能体　 /　 桌面 A</p></div><span class="badge amber">待人工验收</span></div><div class="steps"><span class="past">1　任务授权</span><span class="past">2　工具审批</span><span class="past">3　人工接管</span><span class="past">4　交还继续</span><span class="now">5　结果验收</span></div><div class="row"><section class="panel pad info"><h2>核对智能体提交的结果</h2><div class="dialogue"><article><div class="speaker ai"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v4m-7 0h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V8q0-2 2-2M8 11v2m8-2v2M10 16h4M1 11v4m22-4v4"/></svg> 智能体</div><p>24 份资料均有记录。23 份已归档，1 份同名文件经人工确认内容一致，保留原件。</p></article></div><div class="note"><strong>交付物 · 复核摘要</strong><p>处理数量与输入一致。若还需要交班人员看到复核依据，可以退回并要求补充。</p></div><div class="decisions"><a class="link primary" href="#complete">验收通过 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="link" href="#rework">退回补充依据 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></section>
+<div class="stack"><section class="panel pad info"><h2>会话范围</h2><dl><dt>参与方</dt><dd>内置智能体</dd><dt>当前处理方</dt><dd>值班员</dd><dt>工作区</dt><dd>归档复核</dd><dt>原件操作</dt><dd>禁止覆盖</dd></dl><details><summary>可用工具与限制</summary><p>本例允许在复核工作区查看清单、运行核对程序。修改已有交接单需要单独批准。未授权桌面输入。</p></details></section><section class="panel pad info"><h2>执行记录</h2><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>核对程序正常结束</strong><p>已完成输入和归档记录比对。</p></div></div><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>复核记录已生成</strong><p>等待人工确认内容。</p></div></div></section></div></div><footer><span>模拟交互 · 不会调用模型或操作设备</span><a class="link" href="#draft">从任务开始回放 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-rework" aria-label="智能体任务">
+<div class="top"><div><h1>智能体任务</h1><p>资料归档复核　 /　 内置智能体　 /　 桌面 A</p></div><span class="badge amber">退回后暂停</span></div><div class="steps"><span class="past">1　任务授权</span><span class="past">2　工具审批</span><span class="past">3　人工接管</span><span class="past">4　交还继续</span><span class="now">5　结果验收</span></div><div class="row"><section class="panel pad info"><h2>补充返工要求</h2><div class="dialogue"><article><div class="speaker "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8m-4-4v4"/></svg> 值班员</div><p>请在摘要中补上保留原件的判断依据和确认人。</p></article></div><div class="note"><strong>原会话保留</strong><p>本次验收已退回。选择继续后，智能体将结合这条反馈重新整理结果。</p></div><div class="decisions"><a class="link primary" href="#recheck">继续并查看修订版 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></section>
+<div class="stack"><section class="panel pad info"><h2>会话范围</h2><dl><dt>参与方</dt><dd>内置智能体</dd><dt>当前处理方</dt><dd>值班员</dd><dt>工作区</dt><dd>归档复核</dd><dt>原件操作</dt><dd>禁止覆盖</dd></dl><details><summary>可用工具与限制</summary><p>本例允许在复核工作区查看清单、运行核对程序。修改已有交接单需要单独批准。未授权桌面输入。</p></details></section><section class="panel pad info"><h2>执行记录</h2><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>核对程序正常结束</strong><p>已完成输入和归档记录比对。</p></div></div><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>复核记录已生成</strong><p>等待人工确认内容。</p></div></div></section></div></div><footer><span>模拟交互 · 不会调用模型或操作设备</span><a class="link" href="#draft">从任务开始回放 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-recheck" aria-label="智能体任务">
+<div class="top"><div><h1>智能体任务</h1><p>资料归档复核　 /　 内置智能体　 /　 桌面 A</p></div><span class="badge amber">修订版待验收</span></div><div class="steps"><span class="past">1　任务授权</span><span class="past">2　工具审批</span><span class="past">3　人工接管</span><span class="past">4　交还继续</span><span class="now">5　结果验收</span></div><div class="row"><section class="panel pad info"><h2>复核摘要 · 修订版</h2><div class="dialogue"><article><div class="speaker ai"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v4m-7 0h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V8q0-2 2-2M8 11v2m8-2v2M10 16h4M1 11v4m22-4v4"/></svg> 智能体</div><p>本批 24 份资料中，23 份已归档。值班员逐项比对同名原件与归档副本，确认内容一致，因此保留原件。</p></article></div><div class="note"><strong>本次补充</strong><p>复核人是值班员，依据是文件内容比对结果。</p></div><div class="decisions"><a class="link primary" href="#complete">验收通过 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></section>
+<div class="stack"><section class="panel pad info"><h2>会话范围</h2><dl><dt>参与方</dt><dd>内置智能体</dd><dt>当前处理方</dt><dd>值班员</dd><dt>工作区</dt><dd>归档复核</dd><dt>原件操作</dt><dd>禁止覆盖</dd></dl><details><summary>可用工具与限制</summary><p>本例允许在复核工作区查看清单、运行核对程序。修改已有交接单需要单独批准。未授权桌面输入。</p></details></section><section class="panel pad info"><h2>执行记录</h2><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>核对程序正常结束</strong><p>已完成输入和归档记录比对。</p></div></div><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>复核记录已生成</strong><p>等待人工确认内容。</p></div></div></section></div></div><footer><span>模拟交互 · 不会调用模型或操作设备</span><a class="link" href="#draft">从任务开始回放 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-complete" aria-label="智能体任务">
+<div class="top"><div><h1>智能体任务</h1><p>资料归档复核　 /　 内置智能体　 /　 桌面 A</p></div><span class="badge green">已完成</span></div><div class="steps"><span class="past">1　任务授权</span><span class="past">2　工具审批</span><span class="past">3　人工接管</span><span class="past">4　交还继续</span><span class="now">5　结果验收</span></div><div class="row"><section class="panel pad info"><h2>人工验收通过</h2><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>24 份资料均有去向</strong><p>23 份归档，1 份保留。</p></div></div><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>控制权已释放</strong><p>复核说明与验收结论已记录。</p></div></div><div class="note"><strong>再看另一种协作方式</strong><p>如果要改进归档脚本，外部智能体可以在授权范围内调试独立副本，核对候选版本的发布条件。</p></div><div class="decisions"><a class="link primary" href="#mcp">体验 MCP 协作 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="link" href="#audit">查看审计记录 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></section>
+<div class="stack"><section class="panel pad info"><h2>会话范围</h2><dl><dt>参与方</dt><dd>内置智能体</dd><dt>当前处理方</dt><dd>会话结束</dd><dt>工作区</dt><dd>归档复核</dd><dt>原件操作</dt><dd>禁止覆盖</dd></dl><details><summary>可用工具与限制</summary><p>本例允许在复核工作区查看清单、运行核对程序。修改已有交接单需要单独批准。未授权桌面输入。</p></details></section><section class="panel pad info"><h2>执行记录</h2><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>人工已确认</strong><p>会话已结束。</p></div></div></section></div></div><footer><span>模拟交互 · 不会调用模型或操作设备</span><a class="link" href="#draft">从任务开始回放 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-mcp" aria-label="MCP 协作">
+<div class="top"><div><h1>外部智能体 · MCP 协作</h1><p>候选版本 v2.4　 /　 外部智能体　 /　 验收环境</p></div><span class="badge blue">隔离调试</span></div><div class="steps"><span class="now">1　隔离调试</span><span class="">2　发布预检</span><span class="">3　业务验证</span></div><div class="row"><section class="panel pad info"><h2>用验证副本检查归档脚本</h2><div class="dialogue"><article><div class="speaker "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8m-4-4v4"/></svg> 值班员</div><p>请用样本验证 v2.4 的重名处理。先报告风险，保持日常计划不变。</p></article><article><div class="speaker ai"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v4m-7 0h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V8q0-2 2-2M8 11v2m8-2v2M10 16h4M1 11v4m22-4v4"/></svg> 智能体</div><p>我在独立副本中运行了两组样本。普通文件能归档，同名文件保留原件。接下来检查候选版本和配置。</p></article></div><details><summary>隔离了什么？</summary><p>修改只发生在调试副本。真实任务若能访问外部系统，仍需单独限定测试数据与允许的操作。</p></details><div class="decisions"><a class="link primary" href="#plan">查看发布预检 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="link" href="#agent">返回内置智能体 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></section>
+<div class="stack"><section class="panel pad info"><h2>会话范围</h2><dl><dt>参与方</dt><dd>外部 MCP 客户端</dd><dt>当前处理方</dt><dd>外部智能体</dd><dt>工作区</dt><dd>验证副本</dd><dt>原件操作</dt><dd>不修改正式版本</dd></dl><details><summary>可用工具与限制</summary><p>本例允许在隔离副本调试、查询发布方案和验证样本。未授权修改日常计划。</p></details></section><section class="panel pad info"><h2>执行记录</h2><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>测试普通文件</strong><p>通过</p></div></div><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>测试同名文件</strong><p>通过</p></div></div></section></div></div><footer><span>模拟交互 · 不会调用模型或操作设备</span><a class="link" href="#mcp">重新查看调试过程 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-plan" aria-label="MCP 协作">
+<div class="top"><div><h1>外部智能体 · MCP 协作</h1><p>候选版本 v2.4　 /　 外部智能体　 /　 验收环境</p></div><span class="badge amber">只读预检</span></div><div class="steps"><span class="past">1　隔离调试</span><span class="now">2　发布预检</span><span class="">3　业务验证</span></div><div class="row"><section class="panel pad info"><h2>核对将要验证的版本</h2><dl><dt>候选脚本</dt><dd>v2.4</dd><dt>候选配置</dt><dd>C8</dd><dt>测试范围</dt><dd>归档样本</dd><dt>日常计划</dt><dd>保留 v2.3 与 C7</dd></dl><div class="note"><strong>外部智能体的建议</strong><p>补做中断恢复验证。需要确认再次运行时，已经处理的文件不会被写入两次。</p></div><div class="decisions"><a class="link primary" href="#hold">查看验证结论 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></section>
+<div class="stack"><section class="panel pad info"><h2>会话范围</h2><dl><dt>参与方</dt><dd>外部 MCP 客户端</dd><dt>当前处理方</dt><dd>外部智能体</dd><dt>工作区</dt><dd>验证副本</dd><dt>原件操作</dt><dd>不修改正式版本</dd></dl><details><summary>可用工具与限制</summary><p>本例允许在隔离副本调试、查询发布方案和验证样本。未授权修改日常计划。</p></details></section><section class="panel pad info"><h2>执行记录</h2><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>已生成预检说明</strong><p>仅查看计划和候选配置，未变更日常环境。</p></div></div></section></div></div><footer><span>模拟交互 · 不会调用模型或操作设备</span><a class="link" href="#mcp">重新查看调试过程 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-hold" aria-label="MCP 协作">
+<div class="top"><div><h1>外部智能体 · MCP 协作</h1><p>候选版本 v2.4　 /　 外部智能体　 /　 验收环境</p></div><span class="badge blue">暂缓推广</span></div><div class="steps"><span class="past">1　隔离调试</span><span class="past">2　发布预检</span><span class="now">3　业务验证</span></div><div class="row"><section class="panel pad info"><h2>还缺一份验证结果</h2><div class="dialogue"><article><div class="speaker ai"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v4m-7 0h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V8q0-2 2-2M8 11v2m8-2v2M10 16h4M1 11v4m22-4v4"/></svg> 智能体</div><p>两组常规样本已通过。中断恢复的测试结果尚未提供，建议保持原有计划。</p></article><article><div class="speaker "><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8m-4-4v4"/></svg> 值班员</div><p>保留 v2.3，等恢复场景补测完成再评估。</p></article></div><div class="note"><strong>为什么到这里停止？</strong><p>外部智能体仅获准检查和验证样本。变更日常计划需要对应权限和独立的业务验收依据。</p></div><div class="decisions"><a class="link primary" href="#release">对比版本 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="link" href="#home">查看运行概览 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></section>
+<div class="stack"><section class="panel pad info"><h2>会话范围</h2><dl><dt>参与方</dt><dd>外部 MCP 客户端</dd><dt>当前处理方</dt><dd>值班员</dd><dt>工作区</dt><dd>验证副本</dd><dt>原件操作</dt><dd>不修改正式版本</dd></dl><details><summary>可用工具与限制</summary><p>本例允许在隔离副本调试、查询发布方案和验证样本。未授权修改日常计划。</p></details></section><section class="panel pad info"><h2>执行记录</h2><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>计划未变更</strong><p>日常任务继续使用 v2.3 与 C7。</p></div></div></section></div></div><footer><span>模拟交互 · 不会调用模型或操作设备</span><a class="link" href="#mcp">重新查看调试过程 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-home" aria-label="运行概览">
+<div class="top"><div><h1>运行概览</h1><p>09:02 的工作台快照　 /　 资料归档已等待 2 分钟</p></div><a class="link primary" href="#schedule">查看归档进度 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div><div class="stats"><div class="stat"><div class="flex between"><b>在线节点</b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8m-4-4v4"/></svg></div><strong>3<small>/ 3</small></strong></div><div class="stat"><div class="flex between"><b>运行中</b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></div><strong>2</strong></div><div class="stat"><div class="flex between"><b>排队中</b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h17M3 12h11M3 18h6M18 13v4l3 2"/></svg></div><strong>1</strong></div><div class="stat"><div class="flex between"><b>人工控制</b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7v5l3 2"/></svg></div><strong>1</strong></div></div><div class="row"><section class="panel"><div class="heading"><h2>节点与桌面占用</h2><small>3 台 Windows 设备</small></div><table aria-label="节点与桌面占用"><thead><tr><th scope="col">节点</th><th scope="col">当前工作</th><th scope="col">控制方</th><th scope="col">状态</th></tr></thead><tbody><tr><td data-label="节点"><strong>桌面 A</strong></td><td data-label="当前工作">目录抽查</td><td data-label="控制方">值班员</td><td data-label="状态"><span class="badge amber">人工占用</span></td></tr>
+<tr><td data-label="节点"><strong>桌面 B</strong></td><td data-label="当前工作">封面校对</td><td data-label="控制方">定时任务</td><td data-label="状态"><span class="badge blue">运行中</span></td></tr>
+<tr><td data-label="节点"><strong>桌面 C</strong></td><td data-label="当前工作">索引刷新</td><td data-label="控制方">定时任务</td><td data-label="状态"><span class="badge blue">运行中</span></td></tr>
+</tbody></table></section>
+<section class="panel pad info"><h2>等待中的任务</h2><div class="flex between"><strong>每日资料归档</strong><span class="badge amber">排队中</span></div>
+    <p>计划固定在桌面 A 执行。值班员正在抽查目录，归档任务会等到桌面释放。其他两台设备可以继续工作。</p>
+    <a class="link" href="#schedule">查看后续时间线 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></section></div><section class="panel"><div class="heading"><h2>桌面 A 的占用记录</h2><small>回放　08:54 至 09:14</small></div>
+<div class="timeline" role="img" aria-label="人工抽查从 08:54 到 09:04。归档从 09:00 开始等待，09:04 开始执行，09:12 结束，09:14 完成复核。">
+<div></div><div class="axis"><time>08:54</time><time>08:59</time><time>09:04</time><time>09:09</time><time>09:14</time></div>
+<div>值班员</div><div class="track"><div class="block human" style="grid-column:1/11">人工抽查</div><div class="block verify" style="grid-column:19/21">复核</div></div>
+<div>归档任务</div><div class="track"><div class="block wait" style="grid-column:7/11">排队</div><div class="block run" style="grid-column:11/19">执行中</div></div>
+</div></section><footer><span>调度回放 1 / 4　·　智能体与多节点协作演示　·　时间均为北京时间</span><a class="link" href="#schedule">下一步 · 任务调度 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-schedule" aria-label="任务调度">
+<div class="top"><div><h1>每日资料归档</h1><p>任务调度　 /　 当日运行回放　 /　 09:00 – 09:14</p></div><a class="link primary" href="#release">查看绑定版本 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div><div class="row"><section class="panel pad info"><h2>运行时间线</h2><ol class="stages"><li><time>09:00</time><i class="amber"></i><div><strong>到达计划时间</strong><p>桌面 A 仍由值班员控制。本次归档进入队列，业务失败次数保持不变。</p></div></li>
+<li><time>09:04</time><i class="blue"></i><div><strong>桌面释放，归档开始</strong><p>节点开始处理 24 份资料，控制台暂未收到启动确认。</p></div></li>
+<li><time>09:05</time><i class="amber"></i><div><strong>启动结果待确认</strong><p>控制台保留本次运行记录，先核对节点正在执行的任务。</p></div></li>
+<li><time>09:06</time><i class="blue"></i><div><strong>核对到同一次运行</strong><p>桌面 A 已经在处理这批资料。沿用原记录继续跟踪，没有再次启动。</p></div></li>
+<li><time>09:12</time><i class="green"></i><div><strong>脚本执行完成</strong><p>23 份文件已归档，1 份同名文件被保留。值班员请智能体协助核对。</p></div></li>
+<li><time>09:14</time><i class="green"></i><div><strong>值班员确认结果</strong><p>留存的文件与已归档内容一致。24 份输入都有去向，本次复核完成。</p></div></li>
+</ol></section>
+<div class="stack"><section class="panel pad info"><h2>计划信息</h2><dl><dt>触发规则</dt><dd>每天 09:00</dd><dt>执行位置</dt><dd>桌面 A</dd><dt>脚本版本</dt><dd>v2.3</dd><dt>配置版本</dt><dd>C7</dd><dt>下次执行</dt><dd>明天 09:00</dd></dl><a class="link" href="#release">为什么沿用 v2.3 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></section><section class="panel pad info"><h2>如何理解这次耗时？</h2><div class="note"><strong>排队 4 分钟 · 执行 8 分钟</strong><p>另有 2 分钟用于人工复核。从计划触发到业务确认，共 14 分钟。</p></div><details><summary>为什么没有重跑？</summary><p>启动请求可能已经到达节点。先查清是否存在对应的运行，可以避免对同一批资料重复写入。</p></details></section></div></div><footer><span>调度回放 2 / 4　·　智能体与多节点协作演示　·　时间均为北京时间</span><a class="link" href="#release">下一步 · 脚本与发布 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-release" aria-label="脚本与发布">
+<div class="top"><div><h1>脚本与发布</h1><p>每日资料归档　 /　 本次运行所用版本与候选版本</p></div><a class="link primary" href="#audit">核对执行结果 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div><div class="row"><section class="panel"><div class="heading"><h2>版本对照</h2><small>示例版本号</small></div><table aria-label="版本对照"><thead><tr><th scope="col">脚本版本</th><th scope="col">配置</th><th scope="col">适用范围</th><th scope="col">状态</th></tr></thead><tbody><tr><td data-label="脚本版本"><strong>v2.3</strong></td><td data-label="配置">C7</td><td data-label="适用范围">桌面 A · 每日计划</td><td data-label="状态"><span class="badge green">已绑定</span></td></tr>
+<tr><td data-label="脚本版本"><strong>v2.4</strong></td><td data-label="配置">C8</td><td data-label="适用范围">独立验收环境</td><td data-label="状态"><span class="badge blue">验证中</span></td></tr>
+<tr><td data-label="脚本版本"><strong>v2.2</strong></td><td data-label="配置">C6</td><td data-label="适用范围">历史记录</td><td data-label="状态"><span class="badge gray">已归档</span></td></tr>
+</tbody></table></section>
+<section class="panel pad info"><h2>本次运行依据</h2><div class="note"><strong>v2.3　＋　C7</strong><p>脚本决定怎么归档，配置指定目录与重名处理方式。两项记录一起解释了为何保留同名文件。</p></div><details><summary>新版本会自动替换吗？</summary><p>不会。候选版本还需验证、安装和切换计划绑定。新包的出现不会改变本次运行。</p></details></section></div><div class="row"><section class="panel pad info"><h2>候选版本 v2.4 的验收内容</h2><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>普通文件可以归档</strong><p>同一组样例中，普通文件均写入预期目录。</p></div></div><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg><div><strong>保留同名文件</strong><p>发现同名内容时保留原件，并在结果清单中标记。</p></div></div><div class="check"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7v5l3 2"/></svg><div><strong>尚待确认中断恢复</strong><p>需要验证中途停止后再次执行，是否会产生重复文件。</p></div></div></section>
+<section class="panel pad info"><h2>发布判断</h2><div><span class="badge amber">暂缓推广</span></div><p>保留当前计划绑定。先用样本补齐中断恢复验证，再决定是否推广到日常任务。</p><a class="link" href="#audit">查看 v2.3 的运行记录 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></section></div><footer><span>调度回放 3 / 4　·　智能体与多节点协作演示　·　时间均为北京时间</span><a class="link" href="#audit">下一步 · 审计记录 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+<section class="view" id="view-audit" aria-label="审计记录">
+<div class="top"><div><h1>审计记录</h1><p>每日资料归档　 /　 09:14 完成复核　 /　 脚本 v2.3 · 配置 C7</p></div><a class="link primary" href="#home">返回运行概览 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div><div class="stats"><div class="stat"><div class="flex between"><b>输入资料</b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg></div><strong>24</strong></div><div class="stat"><div class="flex between"><b>已归档</b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M8 12l3 3 5-6"/></svg></div><strong>23</strong></div><div class="stat"><div class="flex between"><b>同名保留</b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5h10M10 12h10M10 19h10 M3 5l1.5 1.5 3-3M3 12l1.5 1.5 3-3M3 19l1.5 1.5 3-3"/></svg></div><strong>1</strong></div><div class="stat"><div class="flex between"><b>待复核</b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7v5l3 2"/></svg></div><strong>0</strong></div></div><div class="row"><section class="panel"><div class="heading"><h2>关键事件</h2><small>按发生时间排列</small></div><table aria-label="关键事件"><thead><tr><th scope="col">时间</th><th scope="col">参与方</th><th scope="col">事件</th><th scope="col">结果</th></tr></thead><tbody><tr><td data-label="时间"><time>08:54</time></td><td data-label="参与方">值班员</td><td data-label="事件">开始目录抽查</td><td data-label="结果"><span class="badge gray">人工控制</span></td></tr>
+<tr><td data-label="时间"><time>09:00</time></td><td data-label="参与方">调度服务</td><td data-label="事件">创建本次运行</td><td data-label="结果"><span class="badge amber">等待桌面</span></td></tr>
+<tr><td data-label="时间"><time>09:04</time></td><td data-label="参与方">桌面 A</td><td data-label="事件">收到任务并启动</td><td data-label="结果"><span class="badge blue">开始处理</span></td></tr>
+<tr><td data-label="时间"><time>09:06</time></td><td data-label="参与方">调度服务</td><td data-label="事件">找到已启动的任务</td><td data-label="结果"><span class="badge blue">继续跟踪</span></td></tr>
+<tr><td data-label="时间"><time>09:12</time></td><td data-label="参与方">归档脚本</td><td data-label="事件">生成归档清单</td><td data-label="结果"><span class="badge amber">待复核</span></td></tr>
+<tr><td data-label="时间"><time>09:14</time></td><td data-label="参与方">值班员</td><td data-label="事件">核实同名项并验收</td><td data-label="结果"><span class="badge green">已确认</span></td></tr>
+</tbody></table></section>
+<section class="panel pad info"><h2>归档结果</h2><span class="badge green">24 份均已核对</span><p>智能体协助核对清单，23 份进入归档目录。余下 1 份与已有文件同名，值班员核对内容后保留原件，未覆盖已有资料。</p><div class="note"><strong>复核依据</strong><p>输入清单 24 份，归档清单 23 份，保留记录 1 份。三项数量对应，复核意见已记录。</p></div><details><summary>进程完成就能确认归档成功吗？</summary><p>进程状态只反映脚本如何结束。业务确认还要比对输入清单、输出文件及保留原因。这里的复核由示例团队完成。</p></details></section></div><footer><span>调度回放 4 / 4　·　智能体与多节点协作演示　·　时间均为北京时间</span><a class="link" href="#draft">查看智能体复核过程 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></footer>
+</section>
+</main>
+</div>
+</body>
+</html>
